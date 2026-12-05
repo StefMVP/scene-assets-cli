@@ -63,6 +63,17 @@ scene-assets import assets/chair/manifest.json --output scenes/chair.blend
 
 Open `scenes/chair.blend` in Blender. The receipt is `scenes/chair.blend.assets.json`.
 
+## Compared with other tools
+
+| Tool | Works in | Assets | Cost |
+| --- | --- | --- | --- |
+| scene-assets | Command line, JSON output | Poly Haven and your own files | Free |
+| [Poly Haven add-on](https://superhivemarket.com/products/poly-haven-asset-browser) | Blender Asset Browser | Poly Haven, 2,000+ | $49, or $5/month on Patreon |
+| [Blendkit](https://www.blendkit.com/) (was BlenderKit) | Blender add-on | 150,000+ | Free plan; Full $9.90/month |
+| [Blender Asset Browser](https://docs.blender.org/manual/en/latest/editors/asset_browser.html) | Blender | Your libraries and Essentials | Free |
+
+Use scene-assets when a script or agent builds the scene and you must keep checksums and a license receipt. Use an add-on or the Asset Browser to browse and drag assets in the Blender window, or when you need a larger library.
+
 <details>
 <summary><b>Materials, models and HDRIs</b></summary>
 
@@ -110,12 +121,15 @@ For a local library, write a version 1 manifest and run `fetch --manifest`. See 
 
 </details>
 
-## Security
+<details>
+<summary><b>Security</b></summary>
 
 - Only import trusted Blender files. Blender runs with automatic script execution disabled.
 - Downloads and redirects must use HTTPS without credentials in the URL.
 - The CLI refuses absolute cache paths, `..`, symlinks, missing dependencies and checksum mismatches.
 - No command overwrites a scene, receipt or sheet.
+
+</details>
 
 ## Develop
 
