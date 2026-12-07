@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scene-assets hero</title>
+<link rel="stylesheet" href="hero.css">
+<style>
+  :root { --accent: #b5651d; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #e3944f; } }
+  .render { left: 40px; top: 40px; width: 612px; }
+  .render img { display: block; width: 100%; height: 264px; object-fit: cover; object-position: 50% 45%; }
+  .receipt { left: 112px; top: 352px; width: 560px; }
+  .receipt .mono { padding: 12px 16px 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <section class="copy">
+    <div class="mark"><i>s</i>scene-assets</div>
+    <h1>Put licensed assets in Blender scenes.</h1>
+    <p class="sub">Find, pin and import models, materials and HDRIs. Each scene keeps a receipt.</p>
+    <div class="proof">
+      <div><b>3</b><span>asset types</span></div>
+      <div><b>5</b><span>intake formats</span></div>
+      <div><b>0</b><span>dependencies</span></div>
+    </div>
+  </section>
+
+  <div class="stage">
+    <div class="card receipt">
+      <header><b>room-3.blend.assets.json</b><span class="end ok">3 imports</span></header>
+      <pre class="mono"><span class="dim">asset_id</span>              <span class="dim">license</span>   <span class="dim">source_url</span>
+diagonal_parquet      CC0-1.0   polyhaven.com/a/diagonal_parquet
+modern_arm_chair_01   CC0-1.0   polyhaven.com/a/modern_arm_chair_01
+brown_photostudio_02  CC0-1.0   polyhaven.com/a/brown_photostudio_02</pre>
+    </div>
+
+    <div class="card render">
+      <header><b>room-3.blend</b><span class="end">Cycles render</span></header>
+      <img src="../render.jpg" alt="">
+    </div>
+  </div>
+</body>
+</html>

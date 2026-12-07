@@ -195,32 +195,10 @@ def main():
         listing = "".join(f"file '{f}'\nduration {hold / 20:.2f}\n" for f, hold in frames) + f"file '{frames[-1][0]}'\n"
         (WORK / "frames.txt").write_text(listing)
         run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "frames.txt"),
-             "-vf", "fps=20,scale=880:-1:flags=lanczos", "-c:v", "libwebp_anim", "-lossless", "0", "-quality", "82",
+             "-vf", "fps=10,scale=880:-1:flags=lanczos", "-c:v", "libwebp_anim", "-lossless", "0", "-quality", "65",
              "-loop", "0", str(OUT / "demo.webp")])
 
-        # Banner: name, claim, the render and the compare sheet.
-        def data(path, mime):
-            return f"data:{mime};base64,{__import__('base64').b64encode(path.read_bytes()).decode()}"
-        page = browser.new_page(device_scale_factor=2, viewport={"width": 1280, "height": 560})
-        page.set_content(f"""<!doctype html><style>*{{margin:0;box-sizing:border-box}}
-          body{{width:1280px;height:560px;overflow:hidden;background:#0e0f11;color:#f5f5f7;position:relative;font-family:'Noto Sans','Liberation Sans',sans-serif}}
-          .glow{{position:absolute;inset:0;background:radial-gradient(700px 420px at 80% 35%,rgba(222,140,60,.20),transparent 70%),radial-gradient(600px 400px at 8% 100%,rgba(70,110,230,.16),transparent 70%)}}
-          .copy{{position:absolute;left:80px;top:150px;width:470px}}
-          .mark{{font:600 22px 'JetBrains Mono','JetBrainsMono Nerd Font',monospace;color:#c9c9ce}}.mark b{{color:#3dd68c}}
-          h1{{font-size:54px;line-height:1.06;font-weight:700;letter-spacing:-.03em;margin:24px 0 18px}}h1 span{{color:#f0a35e}}
-          p{{font-size:20px;line-height:1.45;color:#a1a1aa}}
-          img{{position:absolute;border-radius:10px;box-shadow:0 30px 60px rgba(0,0,0,.55)}}
-          .r{{left:600px;top:58px;width:600px}}.s{{left:560px;top:352px;width:420px;border:1px solid #333}}</style>
-          <div class="glow"></div><div class="copy"><div class="mark"><b>$</b> scene-assets</div>
-          <h1>Library assets,<br><span>pinned into Blender.</span></h1>
-          <p>Find, pin, compare and import models, materials and HDRIs. Each scene keeps its sources and checksums.</p></div>
-          <img class="r" src="{data(OUT / 'render.jpg', 'image/jpeg')}"><img class="s" src="{data(OUT / 'sheet.png', 'image/png')}">""")
-        page.wait_for_timeout(300)
-        page.screenshot(path=str(WORK / "banner.png"))
-        browser.close()
-    run(["magick", str(WORK / "banner.png"), "(", "+clone", "-alpha", "extract", "-fill", "black", "-colorize", "100", "-fill", "white",
-         "-draw", "roundrectangle 0,0 %[fx:w-1],%[fx:h-1] 36,36", ")", "-alpha", "off", "-compose", "CopyOpacity", "-composite",
-         "-strip", str(OUT / "banner.png")])
+        browser.close()  # The banner comes from docs/readme/hero (design media).
     print(json.dumps({p.name: p.stat().st_size for p in sorted(OUT.iterdir())}, indent=2))
 
 
