@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
-  <img src="docs/readme/banner-light.webp" width="100%" alt="A Cycles render of a leather arm chair on a parquet floor, saved as room-3.blend, next to its receipt: three Poly Haven assets, each CC0-1.0 with its source URL">
+  <img src="docs/readme/banner-light.webp" width="100%" alt="A Cycles render of room-3.blend: a leather arm chair on a parquet floor. Labels name each asset with its license: modern_arm_chair_01, diagonal_parquet and brown_photostudio_02, all CC0-1.0">
 </picture>
 
 # scene-assets-cli
@@ -28,34 +28,20 @@ scene-assets import assets/chair/manifest.json --output scenes/chair.blend
 
 Open `scenes/chair.blend` in Blender. The receipt is `scenes/chair.blend.assets.json`.
 
-<p align="center">
-  <img src="docs/readme/demo.webp" width="100%" alt="Search Poly Haven, pin a chair, compare candidates, import a floor, a chair and an HDRI, then the rendered scene">
-</p>
+## Compare and check
 
-## Screens
+`sheet` puts pinned candidates side by side:
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/find-dark.png"><img src="docs/readme/find-light.png" alt="Search for arm chairs, then pin one at 1k"></picture>
-      <br><b>Find and pin</b><br><sub>Catalog IDs, pinned bundles</sub>
-    </td>
-    <td align="center" width="50%">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/sheet.png"><img src="docs/readme/sheet.png" alt="Contact sheet of three chairs with license, authors, size and checksum"></picture>
-      <br><b>Compare</b><br><sub>Candidates with source facts</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/import-dark.png"><img src="docs/readme/import-light.png" alt="Import a floor, a chair and an HDRI, then read the receipt"></picture>
-      <br><b>Import</b><br><sub>One scene, one receipt</sub>
-    </td>
-    <td align="center" width="50%">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/render.jpg"><img src="docs/readme/render.jpg" alt="Cycles render of the saved scene: a leather arm chair on a parquet floor"></picture>
-      <br><b>Result</b><br><sub>The saved scene in Cycles</sub>
-    </td>
-  </tr>
-</table>
+<img src="docs/readme/sheet.png" width="100%" alt="Contact sheet of three chairs, each with its use, name, provider, license, authors, size, files and source">
+
+The receipt lists each asset in the scene:
+
+```text
+$ jq -r '.[] | [.asset_id, .license, .source_url] | @tsv' room-3.blend.assets.json
+diagonal_parquet       CC0-1.0  https://polyhaven.com/a/diagonal_parquet
+modern_arm_chair_01    CC0-1.0  https://polyhaven.com/a/modern_arm_chair_01
+brown_photostudio_02   CC0-1.0  https://polyhaven.com/a/brown_photostudio_02
+```
 
 ## Compared with other tools
 
@@ -130,10 +116,10 @@ For a local library, write a version 1 manifest and run `fetch --manifest`. See 
 ```sh
 python3 -m pip install -e '.[test]'
 python3 -m pytest
-uv run scripts/readme_media.py   # make docs/readme/ from Poly Haven assets
+python3 scripts/readme_media.py   # make the sheet and render from Poly Haven assets
 ```
 
-The media script needs Blender, `rsvg-convert`, `jq`, ImageMagick, `ffmpeg` and Chromium.
+The media script needs Blender, `rsvg-convert`, `jq` and ImageMagick. The banner source is in `docs/readme/hero/`.
 
 ## License
 

@@ -1,28 +1,19 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["playwright"]
-# ///
-"""Make docs/readme/* from public Poly Haven assets (CC0).
+"""Make the README sheet and render in docs/readme/ from public Poly Haven assets (CC0).
 
-Usage: uv run scripts/readme_media.py
-Needs network access, Blender, rsvg-convert, jq, ImageMagick, ffmpeg with libwebp
-and Chromium (CHROMIUM, default /usr/bin/chromium).
+Usage: python3 scripts/readme_media.py
+Needs network access, Blender, rsvg-convert, jq and ImageMagick.
+The banner comes from docs/readme/hero (design media).
 """
-import html
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
 
-from playwright.sync_api import sync_playwright
-
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "docs" / "readme"
 WORK = Path("/tmp/scene-assets-demo")
-CHROMIUM = os.environ.get("CHROMIUM", "/usr/bin/chromium")
 
 # The sample room: a 6 m floor with 2 m texture repeats and one camera. Assets come from the CLI.
 ROOM = """
@@ -86,47 +77,8 @@ def session(lines, env):
     return [(line, shell(line, env)) for line in lines]
 
 
-def colour(text):
-    out = html.escape(text)
-    out = re.sub(r'(&quot;[^&]*?&quot;)(:)', r'<span class="k">\1</span>\2', out)
-    out = re.sub(r'(: )(&quot;.*?&quot;)', r'\1<span class="s">\2</span>', out)
-    out = re.sub(r'(: )(\d+)', r'\1<span class="n">\2</span>', out)
-    return out
-
-
-def terminal(blocks, theme, title, height=None):
-    """A terminal window. With a height, it shows the newest lines, like a scrolled terminal."""
-    body = "".join(f'<div class="cmd"><span class="p">$</span> {html.escape(c)}</div><div class="out">{colour(o)}</div>' for c, o in blocks)
-    dark = theme == "dark"
-    box = f"height:{height}px;" if height else ""
-    return f"""<!doctype html><meta charset="utf-8"><style>
-    *{{margin:0;box-sizing:border-box}}
-    html,body{{background:transparent}}
-    body{{padding:28px;width:{960}px}}
-    .win{{border-radius:{0 if height else 12}px;overflow:hidden;background:{'#16181d' if dark else '#ffffff'};
-      border:1px solid {'#2c2f36' if dark else '#d9dbe0'};box-shadow:0 14px 36px rgba(0,0,0,{'.45' if dark else '.14'})}}
-    .bar{{height:38px;display:flex;align-items:center;gap:8px;padding:0 14px;background:{'#1e2128' if dark else '#f3f4f6'};
-      border-bottom:1px solid {'#2c2f36' if dark else '#e3e5e9'};font:500 13px 'Noto Sans','Liberation Sans',sans-serif;color:{'#8b919c' if dark else '#6b7280'}}}
-    .d{{width:12px;height:12px;border-radius:50%}}.bar span.t{{margin-left:10px}}
-    pre{{{box}overflow:hidden;padding:16px 20px 20px;font:13.5px/1.5 'JetBrains Mono','JetBrainsMono Nerd Font','DejaVu Sans Mono','Noto Sans Mono',monospace;
-      color:{'#d7dae0' if dark else '#24292f'};white-space:pre-wrap;overflow-wrap:anywhere}}
-    .cmd{{padding-left:2ch;text-indent:-2ch;color:{'#f5f5f7' if dark else '#111'};font-weight:600;margin-top:6px}}.cmd:first-child{{margin-top:0}}
-    .p{{color:{'#3dd68c' if dark else '#1a7f37'}}}
-    .out{{color:{'#aab0bb' if dark else '#4b5563'}}}
-    .k{{color:{'#7cb7ff' if dark else '#0550ae'}}}.s{{color:{'#e6c07b' if dark else '#953800'}}}.n{{color:{'#d19afe' if dark else '#8250df'}}}
-    </style><body><div class="win"><div class="bar"><i class="d" style="background:#ff5f57"></i><i class="d" style="background:#febc2e"></i>
-    <i class="d" style="background:#28c840"></i><span class="t">{html.escape(title)}</span></div><pre>{body}</pre></div></body>"""
-
-
-def capture(page, markup, path, width=1016):
-    page.set_viewport_size({"width": width, "height": 400})
-    page.set_content(markup)
-    page.wait_for_timeout(150)
-    page.locator("body").screenshot(path=str(path), omit_background=True)
-
-
 def main():
-    for tool in ("blender", "rsvg-convert", "jq", "magick", "ffmpeg"):
+    for tool in ("blender", "rsvg-convert", "jq", "magick"):
         if not shutil.which(tool):
             sys.exit(f"readme_media: {tool} is not on PATH")
     shutil.rmtree(WORK, ignore_errors=True)
@@ -137,13 +89,11 @@ def main():
     shim.chmod(0o755)
     env = {**os.environ, "PATH": f"{shim.parent}:{os.environ['PATH']}"}
 
-    find = session(FIND, env)
-    session(SETUP, env)
-    compare = session([COMPARE], env)
+    session(FIND + SETUP + [COMPARE], env)
     (WORK / "room.py").write_text(ROOM)
     (WORK / "render.py").write_text(RENDER)
     run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", "room.py", "--", str(WORK / "room.blend")], cwd=WORK, capture_output=True)
-    imports = session(IMPORT, env)
+    receipt = session(IMPORT, env)[-1][1]
     run(["blender", "-b", "--factory-startup", "--disable-autoexec", "room-3.blend", "--python-exit-code", "1", "-P", "render.py", "--",
          str(WORK / "render.png")], cwd=WORK, capture_output=True)
 
@@ -152,53 +102,7 @@ def main():
     run(["magick", str(WORK / "sheet.png"), "-strip", "-define", "png:compression-level=9", str(OUT / "sheet.png")])
     run(["magick", str(WORK / "render.png"), "-strip", "-quality", "88", str(OUT / "render.jpg")])
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROMIUM)
-        page = browser.new_page(device_scale_factor=2)
-        for theme in ("light", "dark"):
-            capture(page, terminal(find, theme, "Find and pin"), OUT / f"find-{theme}.png")
-            capture(page, terminal(compare + imports, theme, "Compare and import"), OUT / f"import-{theme}.png")
-
-        # Demo: the same session typed out in the dark terminal, then the render.
-        frames, blocks = [], find + compare + imports
-        frame_dir = WORK / "frames"
-        frame_dir.mkdir()
-        page = browser.new_page(device_scale_factor=1)
-
-        def snap(shown, hold=1):
-            page.set_viewport_size({"width": 1016, "height": 600})
-            page.set_content(terminal(shown, "dark", "scene-assets", height=444))
-            page.evaluate("document.fonts.ready.then(() => { const p = document.querySelector('pre'); p.scrollTop = p.scrollHeight; })")
-            path = frame_dir / f"{len(frames):04d}.png"
-            page.locator(".win").screenshot(path=str(path))
-            frames.append((path, hold))
-
-        shown = []
-        for command, output in blocks:
-            for n in range(0, len(command) + 1, 4):
-                snap(shown + [(command[:n], "")])
-            lines = output.splitlines(keepends=True)
-            for n in range(1, len(lines) + 1, max(1, len(lines) // 6)):
-                snap(shown + [(command, "".join(lines[:n]))])
-            shown.append((command, output))
-            snap(shown, hold=14)
-        # Show the render of the saved scene.
-        page.set_content(f"""<body style="margin:0;padding:28px;width:960px;background:#0e0f11">
-          <img src="data:image/jpeg;base64,{__import__('base64').b64encode((OUT / 'render.jpg').read_bytes()).decode()}"
-          style="display:block;width:960px;height:483px;object-fit:cover"></body>""")
-        page.wait_for_timeout(200)
-        path = frame_dir / f"{len(frames):04d}.png"
-        page.locator("img").screenshot(path=str(path))
-        size = run(["magick", "identify", "-format", "%wx%h", str(frames[0][0])], capture_output=True).stdout
-        run(["magick", str(path), "-resize", f"{size}^", "-gravity", "center", "-extent", size, str(path)])
-        frames.append((path, 60))
-        listing = "".join(f"file '{f}'\nduration {hold / 20:.2f}\n" for f, hold in frames) + f"file '{frames[-1][0]}'\n"
-        (WORK / "frames.txt").write_text(listing)
-        run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "frames.txt"),
-             "-vf", "fps=10,scale=880:-1:flags=lanczos", "-c:v", "libwebp_anim", "-lossless", "0", "-quality", "65",
-             "-loop", "0", str(OUT / "demo.webp")])
-
-        browser.close()  # The banner comes from docs/readme/hero (design media).
+    print(receipt, file=sys.stderr)
     print(json.dumps({p.name: p.stat().st_size for p in sorted(OUT.iterdir())}, indent=2))
 
 
