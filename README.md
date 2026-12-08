@@ -47,7 +47,7 @@ brown_photostudio_02   CC0-1.0  https://polyhaven.com/a/brown_photostudio_02
 
 | Tool | Works in | Assets | Cost |
 | --- | --- | --- | --- |
-| scene-assets | Command line, JSON output | Poly Haven and your own files | Free |
+| **scene-assets** | Command line, JSON output | Poly Haven and your own files | Free |
 | [Poly Haven add-on](https://superhivemarket.com/products/poly-haven-asset-browser) | Blender Asset Browser | Poly Haven, 2,000+ | $49, or $5/month on Patreon |
 | [Blendkit](https://www.blendkit.com/) (was BlenderKit) | Blender add-on | 150,000+ | Free plan; Full $9.90/month |
 | [Blender Asset Browser](https://docs.blender.org/manual/en/latest/editors/asset_browser.html) | Blender | Your libraries and Essentials | Free |
